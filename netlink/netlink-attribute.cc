@@ -24,6 +24,7 @@
 #include "netlink-message-route.h"
 #include "ns3/address-utils.h"
 #include "ns3/abort.h"
+#include <cstring>
 
 namespace ns3 {
 
@@ -192,35 +193,48 @@ NetlinkAttributeValue::DeserializeWithType (Buffer::Iterator& start,
 
   if (m_type == U8)
     {
+      NS_ABORT_MSG_IF (remaining != 1,
+                       "Netlink U8 attribute declares a payload of "
+                       << remaining << " bytes");
       m_u8 = start.ReadU8 ();
       len = 1;
     }
   else if (m_type == U16)
     {
+      NS_ABORT_MSG_IF (remaining != 2,
+                       "Netlink U16 attribute declares a payload of "
+                       << remaining << " bytes");
       m_u16 = start.ReadU16 ();
       len = 2;
     }
   else if (m_type == U32)
     {
+      NS_ABORT_MSG_IF (remaining != 4,
+                       "Netlink U32 attribute declares a payload of "
+                       << remaining << " bytes");
       m_u32 = start.ReadU32 ();
       len = 4;
     }
   else if (m_type == U64)
     {
+      NS_ABORT_MSG_IF (remaining != 8,
+                       "Netlink U64 attribute declares a payload of "
+                       << remaining << " bytes");
       m_u64 = start.ReadU64 ();
+      len = 8;
     }
   else if (m_type == STRING)
     {
       char buf[512];
-      uint32_t i = 0;
-      do
-        {
-          buf[i] = start.ReadU8 ();
-        }
-      while (buf[i++]);
-
+      NS_ABORT_MSG_IF (remaining == 0 || remaining > sizeof (buf),
+                       "Netlink string attribute declares a payload of "
+                       << remaining << " bytes");
+      start.Read ((uint8_t *)buf, remaining);
+      NS_ABORT_MSG_IF (strnlen (buf, remaining) != (size_t)(remaining - 1),
+                       "Netlink string attribute payload does not match its "
+                       "declared length of " << remaining << " bytes");
       m_string = std::string (buf);
-      len = (uint32_t)m_string.size () + 1;
+      len = remaining;
     }
   else if (m_type == ADDRESS)
     {
