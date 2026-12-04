@@ -114,15 +114,21 @@ int dce_sigwait (const sigset_t *set, int *sig)
             {
               continue;
             }
-          if (sigismember (&current->pendingSignals, s) == 1
-              || sigismember (&current->process->pendingSignals, s) == 1)
+          if (sigismember (&current->pendingSignals, s) == 1)
             {
               sigdelset (&current->pendingSignals, s);
-              sigdelset (&current->process->pendingSignals, s);
-              sigemptyset (&current->sigwaitSet);
-              *sig = s;
-              return 0;
             }
+          else if (sigismember (&current->process->pendingSignals, s) == 1)
+            {
+              sigdelset (&current->process->pendingSignals, s);
+            }
+          else
+            {
+              continue;
+            }
+          sigemptyset (&current->sigwaitSet);
+          *sig = s;
+          return 0;
         }
       current->sigwaitSet = *set;
       current->process->manager->Wait ();
