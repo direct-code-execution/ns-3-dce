@@ -242,7 +242,7 @@ InterfaceInfoMessage::InterfaceInfoMessage ()
   m_attributeTypes[IFL_A_IFNAME] = STRING;
   m_attributeTypes[IFL_A_MTU] = U32;
   m_attributeTypes[IFL_A_LINK] = U32;
-  m_attributeTypes[IFL_A_QDISC] = U8;
+  m_attributeTypes[IFL_A_QDISC] = STRING;
   m_attributeTypes[IFL_A_STATS] = UNSPEC;
   m_attributeTypes[IFL_A_COST] = UNSPEC;
 }
