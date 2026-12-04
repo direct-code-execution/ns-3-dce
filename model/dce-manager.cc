@@ -1458,6 +1458,7 @@ DceManager::Execve (const char *path, const char *argv0, char *const argv[], cha
           dce_fclose_onexec (f);
         }
     }
+  process->openStreamFds.clear ();
 
   // save old threads.
   std::vector<Thread *> Oldthreads = process->threads;
