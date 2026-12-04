@@ -106,7 +106,7 @@ public:
   void Print (std::ostream &os) const;
   uint32_t GetSerializedSize (void) const;
   void Serialize (Buffer::Iterator& start) const;
-  uint32_t Deserialize (Buffer::Iterator& start, NetlinkAttributeValueType vtypes[]);
+  uint32_t Deserialize (Buffer::Iterator& start, NetlinkAttributeValueType vtypes[], uint16_t maxVtype);
 
   void SetAttrLen (uint16_t v);
   void SetAttrType (uint16_t v);

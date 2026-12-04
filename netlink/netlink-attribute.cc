@@ -23,6 +23,7 @@
 #include "netlink-message.h"
 #include "netlink-message-route.h"
 #include "ns3/address-utils.h"
+#include "ns3/abort.h"
 
 namespace ns3 {
 
@@ -224,7 +225,9 @@ NetlinkAttributeValue::DeserializeWithType (Buffer::Iterator& start,
   else if (m_type == ADDRESS)
     {
       uint8_t buf[Address::MAX_SIZE];
-      NS_ASSERT (remaining <= Address::MAX_SIZE);
+      NS_ABORT_MSG_IF (remaining > Address::MAX_SIZE,
+                       "Netlink address attribute payload of " << remaining
+                       << " bytes exceeds Address::MAX_SIZE");
       start.Read (buf, remaining);
       if (remaining == 4)
         {
@@ -452,14 +455,21 @@ NetlinkAttribute::Serialize (Buffer::Iterator& start) const
 }
 
 uint32_t
-NetlinkAttribute::Deserialize (Buffer::Iterator& start, NetlinkAttributeValueType vtypes[])
+NetlinkAttribute::Deserialize (Buffer::Iterator& start, NetlinkAttributeValueType vtypes[], uint16_t maxVtype)
 {
   NetlinkAttributeValueType type;
 
   m_len = start.ReadU16 ();
   m_type = start.ReadU16 ();
+  NS_ABORT_MSG_IF (m_len < NETLINK_MSG_ATTR_SIZE,
+                   "Netlink attribute length " << m_len
+                   << " is smaller than the attribute header");
+  NS_ABORT_MSG_IF (m_type >= maxVtype,
+                   "Netlink attribute type " << m_type
+                   << " is outside the message's attribute table (max "
+                   << maxVtype << ")");
   type = vtypes[m_type];
-  m_payload.DeserializeWithType (start, type, m_len - 4);
+  m_payload.DeserializeWithType (start, type, m_len - NETLINK_MSG_ATTR_SIZE);
 
   return GetSerializedSize ();
 }

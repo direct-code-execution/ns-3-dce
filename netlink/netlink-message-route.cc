@@ -347,7 +347,7 @@ InterfaceInfoMessage::Deserialize (Buffer::Iterator& start, uint32_t len)
     {
       NetlinkAttribute attr;
 
-      len -= attr.Deserialize (start, m_attributeTypes);
+      len -= attr.Deserialize (start, m_attributeTypes, IFL_A_MAX);
       m_attributes.push_back (attr);
     }
 
@@ -488,7 +488,7 @@ InterfaceAddressMessage::Deserialize (Buffer::Iterator& start, uint32_t len)
     {
       NetlinkAttribute attr;
 
-      len -= attr.Deserialize (start, m_attributeTypes);
+      len -= attr.Deserialize (start, m_attributeTypes, IF_A_MAX);
       m_attributes.push_back (attr);
     }
 
@@ -686,7 +686,7 @@ RouteMessage::Deserialize (Buffer::Iterator& start, uint32_t len)
     {
       NetlinkAttribute attr;
 
-      len -= attr.Deserialize (start, m_attributeTypes);
+      len -= attr.Deserialize (start, m_attributeTypes, RT_A_MAX);
       m_attributes.push_back (attr);
     }
 
